@@ -20,6 +20,7 @@ From this checkout: `pnpm --dir integrations --filter @mirabase/migrate build`, 
   key is also sent as `Idempotency-Key`, which the service honours for 24 hours. An export that has grown since the
   last run adds only the new items.
 - **Saving progress.** With `--apply`, the command checks that it can save the state file before contacting Mirabase.
+  If the state file contains invalid UTF-8 or JSON syntax, the command stops and leaves the file untouched.
   It saves progress every 20 successful writes and at the end. If saving fails, the command stops. Some writes may
   already have reached Mirabase. Restore access to the same state file and retry the same export within 24 hours
   so the service can recognize those writes. After that, [check what arrived](#check-the-import) before you retry.

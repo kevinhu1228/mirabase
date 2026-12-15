@@ -186,7 +186,13 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
 /** The keys an earlier run wrote, kept in a small JSON file beside the export. */
 export function readState(file: string): Set<string> {
   if (!existsSync(file)) return new Set();
-  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const bytes = readFileSync(file);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new Error(`${file}: expected valid UTF-8 JSON for import state.`);
+  }
   if (!isObject(parsed) || parsed.version !== 1 || Object.keys(parsed).length !== 2 ||
       !Array.isArray(parsed.done) || !parsed.done.every((key) => typeof key === "string")) {
     throw new Error(`${file} is not an import state file.`);
