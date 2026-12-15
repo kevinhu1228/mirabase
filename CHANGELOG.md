@@ -142,6 +142,8 @@ Core migration 16 `knowledge-ontology` creates ten new tables for typed knowledg
 
 ### Fixed
 
+- `@mirabase/migrate` stops before writing when two Letta blocks in the same import would write different
+  contents to the same file. Previously the second write replaced the first and both counted as successful.
 - Relative dates in rendered context and answer evidence stay with their own message, even across gaps in a
   focused excerpt. Undated messages keep their original wording. Timestamps inside fenced examples stay literal
   and no longer set the event time shown to the answer model. A fence that is never closed is read as text, so it

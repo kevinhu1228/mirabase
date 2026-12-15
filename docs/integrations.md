@@ -53,6 +53,8 @@ Two more tools are in the same folder. `@mirabase/mcp` adds Mirabase to the agen
 
 Zep and Letta message lists use the thread or agent ID when available. If you previously imported a conversation under a file name, check that session before importing it again under the corrected ID.
 
+If different Letta blocks would overwrite the same file in one run, the importer stops before writing. Rename the conflicting agent or block label in a copy of the export and preview it again.
+
 ## Connect
 
 Every example reads the key from `MIRABASE_API_KEY`.

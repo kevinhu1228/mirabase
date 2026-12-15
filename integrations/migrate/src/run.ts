@@ -75,6 +75,19 @@ export function summarize(plan: Plan): Summary {
   return { source: plan.source, total: plan.items.length, byType, owners, skipped: plan.skipped, notes: plan.notes };
 }
 
+/** A file write replaces the current contents even if the two writes have different idempotency keys. */
+export function checkBlockPaths(items: readonly PlanItem[]): void {
+  const files = new Map<string, string>();
+  for (const item of items) {
+    if (item.type !== "file") continue;
+    const previous = files.get(item.path);
+    if (previous !== undefined && previous !== item.text) {
+      throw new Error("Two Letta blocks would write different contents to the same file. Rename an agent or block label in a copy of the export.");
+    }
+    files.set(item.path, item.text);
+  }
+}
+
 export function mergePlans(plans: readonly Plan[]): Plan {
   const first = plans[0];
   if (first === undefined) throw new Error("No file to import.");
@@ -91,6 +104,7 @@ export function mergePlans(plans: readonly Plan[]): Plan {
     }
     for (const { reason, count } of plan.skipped) skipped.set(reason, (skipped.get(reason) ?? 0) + count);
   }
+  if (plans.length > 1 && plans.some((plan) => plan.source === "letta")) checkBlockPaths(items);
   return {
     source: first.source,
     items,
