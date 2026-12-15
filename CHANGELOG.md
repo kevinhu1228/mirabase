@@ -149,6 +149,7 @@ Core migration 16 `knowledge-ontology` creates ten new tables for typed knowledg
 
 ### Fixed
 
+- Request logs for replayed answers now link to the original retrieval trace for both JSON and streaming responses.
 - Relative dates in rendered context and answer evidence stay with their own message, even across gaps in a
   focused excerpt. Undated messages keep their original wording. Timestamps inside fenced examples stay literal
   and no longer set the event time shown to the answer model. A fence that is never closed is read as text, so it
