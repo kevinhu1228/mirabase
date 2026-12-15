@@ -239,6 +239,20 @@ describe("the command", () => {
     expect(requests).toEqual([]);
   });
 
+  test.each([
+    ["invalid UTF-8", Buffer.from('{"version":1,"done":["migrate-mem0-\xff"]}', "latin1")],
+    ["invalid JSON", Buffer.from('{"version":1,"done":[Q7PRIVATE]}')],
+  ] as const)("--apply preserves state with %s and reports only the path and problem", async (_, bytes) => {
+    const state = join(dir, "progress.json");
+    writeFileSync(state, bytes);
+    const result = await run(["mem0", join(dir, "mem0-array.json"), "--apply", "--state", state], env());
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("progress.json");
+    expect(result.stderr).not.toContain("Q7PRIVATE");
+    expect(readFileSync(state)).toEqual(bytes);
+    expect(requests).toEqual([]);
+  });
+
   test("--apply refuses foreign or damaged state without replacing it or sending data", async () => {
     const state = join(dir, "state.json");
     for (const data of [{ version: 1, done: [], results: [] }, { version: 2, done: [] }, { version: 1, done: ["a", null] }]) {
