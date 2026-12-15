@@ -146,6 +146,8 @@ Core migration 16 `knowledge-ontology` creates ten new tables for typed knowledg
   focused excerpt. Undated messages keep their original wording. Timestamps inside fenced examples stay literal
   and no longer set the event time shown to the answer model. A fence that is never closed is read as text, so it
   cannot hide the messages after it.
+- `@mirabase/migrate` checks the state file before sending data and stops if it cannot save progress. It no
+  longer overwrites an unrelated file named after the state file with a `.tmp` suffix.
 - `@mirabase/migrate` keeps the source session when a Zep `items` page names its thread or a later row
   identifies the Zep thread or Letta agent. Long UTF-8 IDs no longer make the extra metadata invalid.
 - `GET /v2/openapi.yaml` answers 200 again. The developer document was regenerated with the TypeSpec upgrade, but the
